@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Civil Guru AI - Civil Engineering Study Assistant</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#1c2433;--muted:#667085;--line:#e4e8ef;--brand:#d97706;--brand-d:#b45309;--navy:#0f2a4a;--user:#0f2a4a;--ai:#fff;--ub:#eceff5}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1420;--panel:#141d2d;--ink:#e8edf5;--muted:#93a0b5;--line:#243049;--ai:#1a2438;--user:#b45309;--ub:#26324a}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{height:100vh;height:100dvh}
+#ov{display:none}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;font-size:15px;background:var(--bg);color:var(--ink);display:flex}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+/* sidebar */
+#side{width:290px;background:linear-gradient(180deg,#14385f 0%,#0b1f38 100%);color:#fff;display:flex;flex-direction:column;padding:14px;gap:10px;transition:transform .25s;z-index:20;box-shadow:2px 0 16px #0002}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:.02em;padding:4px 4px 8px}
+.logo i{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#d97706);display:grid;place-items:center;font-style:normal;box-shadow:0 4px 12px #d9770655}
+#side button.new{background:linear-gradient(135deg,#f59e0b,#d97706);border:0;color:#fff;padding:10px;border-radius:10px;font-weight:600;box-shadow:0 4px 12px #d9770644;transition:transform .15s,box-shadow .15s}
+#side button.new:hover{transform:translateY(-1px);box-shadow:0 6px 16px #d9770666}
+#side h4{margin:10px 4px 2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+.modes{display:grid;gap:4px}
+.modes button{background:transparent;border:0;color:#fff;text-align:left;padding:8px 10px;border-radius:8px;opacity:.85;transition:background .15s}
+.modes button:hover{background:#ffffff14}
+.modes button.on{background:#ffffff24;opacity:1;box-shadow:inset 3px 0 0 #f59e0b}
+#hist{flex:1;overflow:auto;display:grid;gap:2px;align-content:start}
+.h{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+.h:hover,.h.on{background:#ffffff1c}
+.h span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h b{opacity:.5;font-weight:400;padding:0 4px}.h b:hover{opacity:1}
+#user{font-size:13px;border-top:1px solid #ffffff22;padding-top:10px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+#user button{background:#ffffff22;border:0;color:#fff;padding:6px 10px;border-radius:8px}
+/* main */
+main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%;background:var(--panel)}
+header{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel)}
+header .menu{display:none;background:none;border:0;font-size:22px}
+header h1{font-size:14px;font-weight:600;margin:0;flex:1}
+header select{background:var(--bg);border:0;border-radius:8px;padding:5px 8px;font-size:13px}
+#chat{flex:1;overflow:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.wrap{max-width:740px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.msg{line-height:1.65;overflow-wrap:anywhere;animation:pop .2s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.msg.user{align-self:flex-end;max-width:80%;background:var(--ub);color:var(--ink);padding:9px 14px;border-radius:18px}
+.msg.user .chip{background:#0000000d;color:var(--ink)}
+.msg.ai{align-self:flex-start;max-width:100%;background:none;border:0;padding:2px 0}
+.msg h2,.msg h3,.msg h4{margin:.8em 0 .3em}.msg h2{font-size:1.15em}.msg h3{font-size:1.05em}
+.msg p{margin:.4em 0}.msg ul,.msg ol{margin:.3em 0;padding-left:1.4em}
+.msg code{background:#8882;padding:1px 5px;border-radius:5px}
+.msg pre{background:#0b1220;color:#e6edf7;padding:10px;border-radius:8px;overflow:auto}
+.msg table{border-collapse:collapse;display:block;overflow:auto}.msg td,.msg th{border:1px solid var(--line);padding:5px 9px}
+.msg img.gen{width:100%;max-width:720px;height:auto;border-radius:10px;margin-top:6px;background:#fff;border:1px solid var(--line)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.chip{font-size:12px;background:#ffffff26;border-radius:99px;padding:2px 9px}
+.tools{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tools button{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 9px}
+.tools button.export{border-color:#d97706;color:#b45309;background:#fffaf0}
+.typing{display:inline-flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+/* welcome */
+#welcome{text-align:center;margin:6vh auto 0;max-width:640px}
+#welcome h2{font-size:30px;margin:.2em 0;letter-spacing:.03em;background:linear-gradient(90deg,#d97706,#1a4577);-webkit-background-clip:text;background-clip:text;color:transparent}
+#welcome p{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;font-size:14px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.card:hover{border-color:var(--brand);transform:translateY(-3px);box-shadow:0 8px 20px #0000001a}
+.card b{display:block;margin-bottom:3px}
+/* composer */
+#composer{padding:6px 14px calc(14px + env(safe-area-inset-bottom));background:var(--panel)}
+#files{display:flex;gap:6px;flex-wrap:wrap;max-width:740px;margin:0 auto 6px}
+#files .chip{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+#files .chip b{cursor:pointer;margin-left:6px}
+.row{max-width:740px;margin:0 auto;display:flex;gap:4px;align-items:flex-end;background:var(--bg);border:1px solid var(--line);border-radius:26px;padding:6px 8px}
+.row textarea{flex:1;resize:none;max-height:150px;border:0;background:transparent;padding:8px 6px;outline:none;line-height:1.4}
+.ib{width:36px;height:36px;border-radius:50%;border:0;background:transparent;font-size:17px;flex:none}
+.ib:hover{background:#8881}
+.ib.on{background:#dc2626;color:#fff;border-color:#dc2626}
+.send{background:var(--brand);color:#fff;border:0}
+.send:hover{background:var(--brand-d)}
+.send:disabled{opacity:.5}
+.note{text-align:center;font-size:11px;color:var(--muted);margin-top:6px}
+/* welcome / login screen */
+#auth{position:fixed;inset:0;display:none;z-index:50;overflow:auto;padding:20px;color:#fff;
+ background:linear-gradient(#ffffff0d 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,#ffffff0d 1px,transparent 1px) 0 0/28px 28px,radial-gradient(circle at 20% 10%,#1f5a94,#0b1f38 65%)}
+#auth .box{margin:auto;width:100%;max-width:390px;display:grid;gap:11px;text-align:center}
+#auth .hero{font-size:52px;line-height:1}
+#auth h2{margin:0;font-size:27px;line-height:1.25}#auth h2 span{display:block;background:linear-gradient(90deg,#fbbf24,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:34px}
+#auth .card2{background:#ffffff14;border:1px solid #ffffff2b;backdrop-filter:blur(12px);border-radius:18px;padding:18px;display:grid;gap:10px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#0004;border-radius:12px;padding:4px;gap:4px}
+#auth input{padding:12px;border:1px solid #ffffff33;background:#ffffff12;color:#fff;border-radius:11px;width:100%}
+#auth input::placeholder{color:#ffffffaa}
+#auth button{padding:11px;border-radius:11px;border:1px solid #ffffff33;background:#ffffff12;color:#fff}
+#auth .tabs button{border:0;background:none}#auth .tabs button.on{background:#ffffff2e;font-weight:600}
+#auth button.p{background:linear-gradient(135deg,#f59e0b,#ea580c);border:0;font-weight:700}
+#auth button.link{border:0;background:none;text-decoration:underline;padding:2px}
+#auth small{color:#fecaca;min-height:1em}
+#authName,#auth.signup #forgot{display:none}#auth.signup #authName{display:block}
+/* estimate + elevation panels */
+.panel{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;overflow:auto;padding:16px}
+.panel.show{display:block}
+.panel .in{max-width:900px;margin:0 auto;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.panel .top{display:flex;justify-content:space-between;align-items:center;gap:10px}.panel h2{margin:0;font-size:20px}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.form label{display:grid;gap:4px;font-size:12px;color:var(--muted);align-content:end}
+.form input,.form select{color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:15px;width:100%;min-width:0}
+.panel button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+.panel button.p{background:var(--brand);border:0;color:#fff;font-weight:600}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.total{background:linear-gradient(135deg,#14385f,#0b1f38);color:#fff;border-radius:14px;padding:16px;display:grid;gap:2px}.total b{font-size:32px;color:#fbbf24}
+.scroll{overflow:auto;margin-top:12px}.panel table{width:100%;border-collapse:collapse;background:var(--panel);font-size:14px}.panel td,.panel th{border:1px solid var(--line);padding:7px 9px;text-align:left}
+.warn{font-size:13px;color:var(--muted)}
+details summary{cursor:pointer;margin-bottom:8px}
+#vOut svg,#aiOut img{width:100%;height:auto;border-radius:12px;display:block}
+@media(max-width:760px){
+ #side{position:fixed;inset:0 auto 0 0;height:100vh;height:100dvh;transform:translateX(-100%);width:84%;max-width:320px;z-index:30}
+ #side.open{transform:none}
+ #side.open+#ov{display:block;position:fixed;inset:0;background:#0007;z-index:25}
+ header{padding:8px 12px}
+ header .menu{display:block;font-size:24px;padding:2px 8px}
+ header h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ header select{font-size:14px;padding:5px 6px}
+ #chat{padding:12px 10px}
+ .msg.user{max-width:88%}
+ #welcome{margin-top:2vh}
+ #welcome h2{font-size:26px}
+ .cards{grid-template-columns:1fr 1fr;gap:8px}
+ .card{padding:10px;font-size:13px}
+ #composer{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+ .row{gap:6px}
+ .ib{width:34px;height:34px}
+ .row textarea,#auth input,.form input,.form select{font-size:16px}
+ .tools button{padding:6px 10px}
+ .note{font-size:10px;line-height:1.3}
+}
+@media print{body *{visibility:hidden}}
+</style>
+</head>
+<body>
+<aside id="side">
+  <div class="logo"><i>🏗️</i> Civil Guru AI</div>
+  <button class="new" onclick="newChat()" data-t="newChat">+ New Chat</button>
+  <div class="modes"><button onclick="openPanel('estPanel')">🧮 Ghar ka Estimate</button><button onclick="openPanel('elevPanel')">🏠 Front Elevation</button></div>
+  <h4 data-t="tools">Tools</h4>
+  <div class="modes" id="modes"></div>
+  <h4 data-t="history">Chat History</h4>
+  <div id="hist"></div>
+  <div id="user"><span id="uname">Guest</span><button id="authBtn" onclick="openAuth()">Login</button></div>
+</aside>
+<div id="ov" onclick="toggleSide()"></div>
+
+<main>
+  <header>
+    <button class="menu" onclick="toggleSide()">☰</button>
+    <h1 id="title">Civil Engineering Study Assistant</h1>
+    <select id="lang" title="Answer language">
+      <option>English</option><option>Hindi</option><option>Hinglish</option>
+    </select>
+  </header>
+
+  <section id="chat"><div class="wrap" id="wrap"></div></section>
+
+  <div id="composer">
+    <div id="files"></div>
+    <div class="row">
+      <input type="file" id="file" accept="image/png,image/jpeg,image/webp,application/pdf" multiple hidden>
+      <button class="ib" title="Photo / PDF upload" onclick="file.click()">📎</button>
+      <button class="ib" id="mic" title="Voice input" onclick="toggleMic()">🎤</button>
+      <textarea id="input" rows="1" placeholder="Civil Engineering ka sawaal poochhiye..."></textarea>
+      <button class="ib send" id="sendBtn" onclick="send()">➤</button>
+    </div>
+  </div>
+</main>
+
+<div class="panel" id="estPanel"><div class="in">
+  <div class="top"><h2>🧮 Ghar ka Estimate</h2><button onclick="closePanels()">✕ Band</button></div>
+  <div class="form">
+    <label>Unit<select id="eUnit"><option value="ft">Feet</option><option value="m">Meter</option></select></label>
+    <label>Length<input id="eL" type="number" value="40"></label>
+    <label>Breadth (front)<input id="eB" type="number" value="25"></label>
+    <label>Floor height<input id="eH" type="number" value="10"></label>
+    <label>Floors (1-4)<input id="eF" type="number" value="1" min="1" max="4"></label>
+    <label>Rooms (har floor)<input id="eR" type="number" value="4" min="1"></label>
+    <label>Bathroom (har floor)<input id="eBa" type="number" value="2" min="0"></label>
+    <label>Quality<select id="eQ"><option value="basic">Basic</option><option value="standard" selected>Standard</option><option value="premium">Premium</option></select></label>
+  </div>
+  <details><summary>💰 Material ke rate (apne shahar ke hisaab se badlein)</summary><div class="form" id="rates"></div><button onclick="resetRates()">Default rate wapas</button></details>
+  <button class="p" onclick="runEstimate()">Hisaab lagao</button>
+  <div id="eOut"></div>
+  <details><summary>🏦 Home loan EMI calculator</summary><div class="form">
+    <label>Loan (₹)<input id="emiP" type="number" value="1500000"></label><label>Byaj (% saalana)<input id="emiR" type="number" value="8.5" step="0.1"></label><label>Saal<input id="emiY" type="number" value="20"></label>
+    <label>&nbsp;<button onclick="calcEmi()">EMI nikalo</button></label></div><p id="emiOut"></p></details>
+</div></div>
+
+<div class="panel" id="elevPanel"><div class="in">
+  <div class="top"><h2>🏠 Front Elevation</h2><button onclick="closePanels()">✕ Band</button></div>
+  <div class="form">
+    <label>Front width (ft)<input id="vW" type="number" value="25" oninput="drawElevation()"></label>
+    <label>Floors (1-4)<input id="vF" type="number" value="2" min="1" max="4" oninput="drawElevation()"></label>
+    <label>Floor height (ft)<input id="vH" type="number" value="10" oninput="drawElevation()"></label>
+    <label>Style<select id="vS" onchange="drawElevation()"><option value="modern">Modern</option><option value="classic">Classic</option><option value="traditional">Traditional (dhalaan chhat)</option></select></label>
+  </div>
+  <div id="vOut"></div>
+  <div class="btns"><button class="p" onclick="elevPng()">⬇ PNG photo download</button></div>
+  <div class="form"><label>AI photo ke liye pasand (optional)<input id="vN" placeholder="jaise: white + wooden look"></label><label>&nbsp;<button id="aiBtn" onclick="aiPhoto()">✨ AI photo banao</button></label></div>
+  <div id="aiOut" class="warn"></div>
+</div></div>
+
+<div id="auth"><div class="box">
+  <div class="hero">🏗️</div>
+  <h2>Welcome to<span>Civil Guru AI</span></h2>
+  <p style="margin:0;opacity:.8">Padhai, ghar ka estimate aur elevation, ek jagah</p>
+  <div class="card2">
+    <div class="tabs"><button id="tabIn" class="on" onclick="authTab(false)" data-t="login">Login</button><button id="tabUp" onclick="authTab(true)" data-t="signup">Create account</button></div>
+    <input id="authName" placeholder="Aapka naam" autocomplete="name">
+    <input id="em" type="email" placeholder="Email" data-p="email" autocomplete="email">
+    <input id="pw" type="password" placeholder="Password (min 6)" data-p="pw" onkeydown="if(event.key==='Enter')submitAuth()">
+    <button class="p" id="authGo" onclick="submitAuth()">Login</button>
+    <button class="link" id="forgot" onclick="resetPw()">Password bhool gaye?</button>
+    <button onclick="googleAuth()" data-t="google">Continue with Google</button>
+    <small id="aerr"></small>
+  </div>
+  <button onclick="guest()">Bina login ke jaari rakhein →</button>
+  <div style="display:block;opacity:.6;font-size:11px">Developed by: Montu Soni | Priyanshu Koushal | Lalit Patil | Manoj Lovanshi</div>
+</div></div>
+
+<script src="firebase-config.js"></script>
+<script src="estimate.js"></script>
+<script src="elevation.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const MODES={chat:{icon:"💬"},assignment:{icon:"📝"},notes:{icon:"📒"},pyq:{icon:"🎯"},project:{icon:"🧱"},explain:{icon:"💡"},image:{icon:"🖼️"}};
+const TX={
+English:{
+ tagline:"Your Civil Engineering study assistant - only for Civil Engineering.",photoT:"Photo / PDF Solver",photoD:"Upload a photo or PDF of a question",voiceT:"Voice Assistant",voiceD:"Ask by speaking",
+ newChat:"+ New Chat",tools:"Tools",history:"Chat History",noChat:"No chats yet",guest:"Guest",login:"Login",logout:"Logout",
+ listen:"🔊 Listen",pdf:"📄 Download image PDF",photo:"🖼️ Download photo",copy:"📋 Copy",dlImg:"⬇ Download image",defaultFile:"Please solve/explain the attached file.",
+ authTitle:"Login / Signup",email:"Email",pw:"Password (min 6)",signup:"Create account",google:"Continue with Google",cancel:"Cancel",
+ modes:{
+  chat:["AI Chatbot","Ask a Civil Engineering question...","Ask anything about civil topics"],
+  assignment:["Assignment Solver","Paste your assignment question or upload a photo/PDF...","Step-by-step solution"],
+  notes:["Notes Generator","Type a topic, e.g. Types of foundations","Exam-ready notes"],
+  pyq:["PYQ & Exam Prep","Type a subject/topic, e.g. Soil Mechanics PYQs","Important questions"],
+  project:["Project Assistant","What kind of project? (e.g. low-cost housing)","Project ideas & guidance"],
+  explain:["Smart Explanation","Which concept do you want to understand?","Simple English + Hindi"],
+  image:["Diagram Generator","Describe a diagram, e.g. cantilever retaining wall with drainage","Create civil diagrams"]}},
+Hindi:{
+ tagline:"आपका सिविल इंजीनियरिंग स्टडी असिस्टेंट - सिर्फ़ सिविल इंजीनियरिंग के लिए।",photoT:"फोटो / PDF सॉल्वर",photoD:"सवाल की फोटो या PDF अपलोड करें",voiceT:"वॉइस असिस्टेंट",voiceD:"बोलकर सवाल पूछें",
+ newChat:"+ नई चैट",tools:"टूल्स",history:"चैट हिस्ट्री",noChat:"अभी कोई चैट नहीं",guest:"अतिथि",login:"लॉगिन",logout:"लॉगआउट",
+ listen:"🔊 सुनें",pdf:"📄 इमेज PDF डाउनलोड",photo:"🖼️ फोटो डाउनलोड",copy:"📋 कॉपी",dlImg:"⬇ इमेज डाउनलोड",defaultFile:"इस अटैच की गई फाइल का हल/व्याख्या दें।",
+ authTitle:"लॉगिन / साइनअप",email:"ईमेल",pw:"पासवर्ड (कम से कम 6)",signup:"अकाउंट बनाएं",google:"Google से जारी रखें",cancel:"रद्द करें",
+ modes:{
+  chat:["AI चैटबॉट","सिविल इंजीनियरिंग का सवाल पूछिए...","सिविल विषयों पर कुछ भी पूछें"],
+  assignment:["असाइनमेंट सॉल्वर","असाइनमेंट का सवाल लिखें या फोटो/PDF अपलोड करें...","स्टेप-बाय-स्टेप हल"],
+  notes:["नोट्स जनरेटर","टॉपिक लिखें, जैसे: Types of foundations","परीक्षा के लिए नोट्स"],
+  pyq:["PYQ और परीक्षा तैयारी","विषय/टॉपिक लिखें, जैसे: Soil Mechanics PYQs","महत्वपूर्ण प्रश्न"],
+  project:["प्रोजेक्ट असिस्टेंट","कैसा प्रोजेक्ट चाहिए? (जैसे: low-cost housing)","प्रोजेक्ट आइडिया और गाइडेंस"],
+  explain:["स्मार्ट एक्सप्लेनेशन","कौन सा कॉन्सेप्ट समझना है?","आसान अंग्रेज़ी + हिंदी"],
+  image:["डायग्राम जनरेटर","डायग्राम बताइए, जैसे: cantilever retaining wall with drainage","सिविल डायग्राम बनाएं"]}},
+Hinglish:{
+ tagline:"Aapka Civil Engineering Study Assistant - sirf Civil Engineering ke liye.",photoT:"Photo / PDF Solver",photoD:"Question ki photo ya PDF upload karein",voiceT:"Voice Assistant",voiceD:"Bolkar sawaal poochhein",
+ newChat:"+ Nayi Chat",tools:"Tools",history:"Chat History",noChat:"Abhi koi chat nahi",guest:"Guest",login:"Login",logout:"Logout",
+ listen:"🔊 Suno",pdf:"📄 Image PDF Download",photo:"🖼️ Photo Download",copy:"📋 Copy",dlImg:"⬇ Image Download",defaultFile:"Is attached file ka solution/explanation dein.",
+ authTitle:"Login / Signup",email:"Email",pw:"Password (min 6)",signup:"Account banayein",google:"Google se continue karein",cancel:"Cancel",
+ modes:{
+  chat:["AI Chatbot","Civil Engineering ka sawaal poochhiye...","Kisi bhi civil topic par sawaal poochho"],
+  assignment:["Assignment Solver","Assignment question paste karein ya photo/PDF upload karein...","Step-by-step solution"],
+  notes:["Notes Generator","Topic likhein, jaise: Types of foundations","Exam-ready notes"],
+  pyq:["PYQ & Exam Prep","Subject/topic likhein, jaise: Soil Mechanics PYQs","Important questions"],
+  project:["Project Assistant","Kaisa project chahiye? (jaise: low-cost housing)","Project ideas & guidance"],
+  explain:["Smart Explanation","Konsa concept samajhna hai?","Simple English + Hindi"],
+  image:["Diagram Generator","Diagram describe karein, jaise: cantilever retaining wall with drainage","Civil diagrams banao"]}}
+};
+let mode="chat", chats=JSON.parse(localStorage.getItem("civilai_chats")||"[]"), cur=null, pending=[], busy=false, user=null;
+
+/* ---------- storage ---------- */
+function save(){
+  try{localStorage.setItem("civilai_chats",JSON.stringify(chats.map(c=>({...c,messages:c.messages.map(m=>({...m,image:undefined}))}))))}catch(e){}
+  if(user&&db){db.collection("users").doc(user.uid).set({chats:JSON.stringify(chats.slice(0,30).map(c=>({...c,messages:c.messages.map(m=>({role:m.role,content:m.content}))})))}).catch(()=>{})}
+}
+function curChat(){return chats.find(c=>c.id===cur)}
+function newChat(){cur=null;renderChat();renderHist();$("side").classList.remove("open")}
+function openChat(id){cur=id;renderChat();renderHist();$("side").classList.remove("open")}
+function delChat(id,e){e.stopPropagation();chats=chats.filter(c=>c.id!==id);if(cur===id)cur=null;save();renderChat();renderHist()}
+function toggleSide(){$("side").classList.toggle("open")}
+
+/* ---------- UI ---------- */
+function tx(k){return (TX[$("lang").value]||TX.English)[k]}
+function mt(k){return tx("modes")[k]}
+function renderModes(){
+  $("modes").innerHTML=Object.keys(MODES).map(k=>`<button class="${k===mode?"on":""}" onclick="setMode('${k}')">${MODES[k].icon} ${mt(k)[0]}</button>`).join("");
+}
+function setMode(k){mode=k;renderModes();$("input").placeholder=mt(k)[1];$("title").textContent=mt(k)[0];$("side").classList.remove("open");$("input").focus()}
+function refreshUser(){$("uname").textContent=user?(user.displayName||user.email):tx("guest");$("authBtn").textContent=user?tx("logout"):tx("login")}
+function applyLang(){
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=tx(e.dataset.t));
+  document.querySelectorAll("[data-p]").forEach(e=>e.placeholder=tx(e.dataset.p));
+  renderModes();$("input").placeholder=mt(mode)[1];$("title").textContent=mt(mode)[0];
+  refreshUser();renderHist();renderChat();
+}
+function renderHist(){
+  $("hist").innerHTML=chats.map(c=>`<div class="h ${c.id===cur?"on":""}" onclick="openChat('${c.id}')"><span>${esc(c.title)}</span><b onclick="delChat('${c.id}',event)">✕</b></div>`).join("")||`<div style="opacity:.5;font-size:13px;padding:6px 10px">${tx("noChat")}</div>`;
+}
+function welcome(){
+  return `<div id="welcome"><div style="font-size:46px">🏗️</div><h2>Welcome to Civil Guru AI</h2>
+  <p>${tx("tagline")}</p>
+  <div class="cards">${Object.keys(MODES).filter(k=>k!=="chat").map(k=>`<button class="card" onclick="setMode('${k}')"><b>${MODES[k].icon} ${mt(k)[0]}</b>${mt(k)[2]}</button>`).join("")}
+  <button class="card" onclick="openPanel('estPanel')"><b>🧮 Ghar ka Estimate</b>Material, rate aur total kharcha</button>
+  <button class="card" onclick="openPanel('elevPanel')"><b>🏠 Front Elevation</b>Ghar ka design photo</button>
+  <button class="card" onclick="file.click()"><b>📷 ${tx("photoT")}</b>${tx("photoD")}</button>
+  <button class="card" onclick="toggleMic()"><b>🎤 ${tx("voiceT")}</b>${tx("voiceD")}</button></div></div>`;
+}
+function renderChat(){
+  const c=curChat();const w=$("wrap");
+  if(!c||!c.messages.length){w.innerHTML=welcome();return}
+  w.innerHTML="";c.messages.forEach((m,i)=>addMsg(m,i));scrollEnd();
+}
+function addMsg(m,i){
+  const d=document.createElement("div");d.className="msg "+(m.role==="user"?"user":"ai");
+  let h="";
+  if(m.files&&m.files.length)h+=`<div class="chips">${m.files.map(f=>`<span class="chip">📎 ${esc(f)}</span>`).join("")}</div>`;
+  h+=m.role==="user"?esc(m.content).replace(/\n/g,"<br>"):md(m.content);
+  if(m.image)h+=`<img class="gen" src="data:${m.image.mimeType};base64,${m.image.data}"><div class="tools"><button onclick="dlImg(${i})">${tx("dlImg")}</button></div>`;
+  if(m.role!=="user"&&m.content)h+=`<div class="tools"><button onclick="speak(${i})">${tx("listen")}</button><button class="export" onclick="dlPdf(${i})">${tx("pdf")}</button><button class="export" onclick="dlPhoto(${i})">${tx("photo")}</button><button onclick="copyMsg(${i})">${tx("copy")}</button></div>`;
+  d.innerHTML=h;$("wrap").appendChild(d);return d;
+}
+function scrollEnd(){const c=$("chat");c.scrollTop=c.scrollHeight}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function inline(s){return s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*(?!\s)(.+?)\*/g,"$1<i>$2</i>").replace(/`([^`]+)`/g,"<code>$1</code>")}
+function md(src){
+  const lines=esc(src).split("\n");let out="",list=null,code=false,tbl=[];
+  const close=()=>{if(list){out+=`</${list}>`;list=null}};
+  const flushT=()=>{if(!tbl.length)return;const rows=tbl.filter(r=>!/^\s*\|?[\s:-]+\|[\s|:-]*$/.test(r));
+    out+="<table>"+rows.map((r,i)=>"<tr>"+r.replace(/^\||\|$/g,"").split("|").map(c=>`<${i?"td":"th"}>${inline(c.trim())}</${i?"td":"th"}>`).join("")+"</tr>").join("")+"</table>";tbl=[]};
+  for(const l of lines){
+    if(l.startsWith("```")){close();flushT();out+=code?"</pre>":"<pre>";code=!code;continue}
+    if(code){out+=l+"\n";continue}
+    if(/^\s*\|.*\|\s*$/.test(l)){close();tbl.push(l);continue}else flushT();
+    let m;
+    if(m=l.match(/^(#{1,4})\s+(.*)/)){close();const n=Math.min(m[1].length+1,4);out+=`<h${n}>${inline(m[2])}</h${n}>`}
+    else if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(list!=="ul"){close();out+="<ul>";list="ul"}out+=`<li>${inline(m[1])}</li>`}
+    else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=="ol"){close();out+="<ol>";list="ol"}out+=`<li>${inline(m[1])}</li>`}
+    else if(!l.trim()){close()}
+    else{close();out+=`<p>${inline(l)}</p>`}
+  }
+  close();flushT();if(code)out+="</pre>";return out;
+}
+
+/* ---------- files ---------- */
+const file=$("file");
+let pdfLib=null;
+async function loadPdfJs(){
+  if(pdfLib)return pdfLib;
+  try{pdfLib=await import("./vendor/pdf.min.mjs");pdfLib.GlobalWorkerOptions.workerSrc="./vendor/pdf.worker.min.mjs"}
+  catch(e){pdfLib=null;throw new Error("PDF reader load nahi hua (vendor folder check karein)")}
+  return pdfLib;
+}
+async function pdfText(f){
+  const L=await loadPdfJs();
+  const pdf=await L.getDocument({data:await f.arrayBuffer()}).promise;
+  let out="";
+  for(let i=1;i<=Math.min(pdf.numPages,40);i++){
+    const tc=await(await pdf.getPage(i)).getTextContent();
+    out+="\n--- Page "+i+" ---\n"+tc.items.map(x=>x.str).join(" ");
+    if(out.length>25000)break;
+  }
+  return out.slice(0,25000);
+}
+file.onchange=async()=>{
+  for(const f of file.files){
+    try{
+      if(f.type==="application/pdf"){
+        if(f.size>25*1024*1024){alert(f.name+" bahut badi hai (max 25MB)");continue}
+        const text=await pdfText(f);
+        if(text.replace(/--- Page \d+ ---|\s/g,"").length<30){alert(f.name+": isme padhne layak text nahi mila (scanned PDF lagta hai). Uske pages ki photo upload karein.");continue}
+        pending.push({name:f.name,kind:"pdf",text,size:0});
+      }else if(/^image\/(png|jpeg|webp|gif)$/.test(f.type)){
+        if(f.size+pending.reduce((a,p)=>a+(p.size||0),0)>3*1024*1024){alert("Photos ka total size max 3MB ho sakta hai. Chhoti photo use karein.");continue}
+        const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(",")[1]);fr.readAsDataURL(f)});
+        pending.push({name:f.name,kind:"img",mimeType:f.type,data,size:f.size});
+      }else alert(f.name+": sirf photo (PNG/JPG/WebP) ya PDF chalega.");
+    }catch(e){alert(f.name+": "+e.message)}
+  }
+  file.value="";renderFiles();
+};
+function renderFiles(){$("files").innerHTML=pending.map((p,i)=>`<span class="chip">📎 ${esc(p.name)}<b onclick="pending.splice(${i},1);renderFiles()">✕</b></span>`).join("")}
+
+/* ---------- send ---------- */
+const input=$("input");
+input.addEventListener("input",()=>{input.style.height="auto";input.style.height=Math.min(input.scrollHeight,150)+"px"});
+input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&innerWidth>760){e.preventDefault();send()}});
+
+async function send(){
+  if(busy)return;
+  const text=input.value.trim();
+  if(!text&&!pending.length)return;
+  let c=curChat();
+  if(!c){c={id:Date.now().toString(36),title:(text||pending[0].name).slice(0,40),messages:[]};chats.unshift(c);cur=c.id;$("wrap").innerHTML=""}
+  const files=pending.map(p=>p.name),atts=pending.filter(p=>p.kind==="img").map(p=>({mimeType:p.mimeType,data:p.data}));
+  const ctx=pending.filter(p=>p.kind==="pdf").map(p=>"[PDF: "+p.name+"]"+p.text).join("\n\n");
+  pending=[];renderFiles();
+  const um={role:"user",content:text||tx("defaultFile"),files,ctx};
+  c.messages.push(um);addMsg(um,c.messages.length-1);
+  input.value="";input.style.height="auto";scrollEnd();renderHist();
+  busy=true;$("sendBtn").disabled=true;
+  const t=document.createElement("div");t.className="msg ai";t.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';$("wrap").appendChild(t);scrollEnd();
+  try{
+    const isImg=mode==="image";
+    const r=await fetch(isImg?"/api/image":"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(isImg?{prompt:um.content}:{messages:c.messages.map(m=>({role:m.role,content:m.content+(m.ctx?"\n\n"+m.ctx:"")})),mode,language:$("lang").value,attachments:atts})});
+    const raw=await r.text();let d;
+    try{d=JSON.parse(raw)}catch(e){throw new Error("Server error ("+r.status+"): "+raw.slice(0,150))}
+    if(!r.ok)throw new Error(d.error||"Server error");
+    t.remove();
+    const am={role:"ai",content:d.reply,image:d.image};
+    c.messages.push(am);addMsg(am,c.messages.length-1);
+  }catch(e){
+    t.remove();
+    const am={role:"ai",content:"⚠️ Error: "+e.message};c.messages.push(am);addMsg(am,c.messages.length-1);
+  }
+  busy=false;$("sendBtn").disabled=false;save();scrollEnd();
+}
+
+/* ---------- answer tools ---------- */
+function copyMsg(i){navigator.clipboard.writeText(curChat().messages[i].content)}
+function dlImg(i){const m=curChat().messages[i].image;const a=document.createElement("a");a.href=`data:${m.mimeType};base64,${m.data}`;a.download="civil-diagram."+(m.mimeType.includes("svg")?"svg":"png");a.click()}
+
+/* ---------- image/PDF exports ----------
+   Exports intentionally rasterise the formatted answer. This makes the
+   downloaded PDF a real image PDF (not selectable text) and preserves Hindi,
+   Hinglish, tables and line breaks on phones and WhatsApp. */
+function safeFileName(s){return String(s||"civil-ai-notes").replace(/[^a-z0-9\u0900-\u097f]+/gi,"-").replace(/^-+|-+$/g,"").slice(0,70)||"civil-ai-notes"}
+function exportMarkup(m){
+  return `<div class="sheet-head"><div class="brand">Civil Guru AI</div><h1>${esc(curChat().title||"Civil Engineering Notes")}</h1></div>
+    <article>${md(m.content)}${m.image?`<img class="answer-image" src="data:${m.image.mimeType};base64,${m.image.data}">`:""}</article>
+    <div class="sheet-foot">Generated by Civil Guru AI · ${new Date().toLocaleString()}</div>`;
+}
+async function renderAnswerCanvas(m){
+  const W=1240, sheet=document.createElement("div");
+  sheet.style.cssText="position:absolute;left:-100000px;top:0;width:1240px;background:#fff;color:#172033;padding:76px 86px 62px;font:24px/1.62 system-ui,-apple-system,'Segoe UI','Noto Sans Devanagari',sans-serif;";
+  sheet.innerHTML=exportMarkup(m);document.body.appendChild(sheet);
+  const embedded=[...sheet.querySelectorAll("img")];
+  if(embedded.length)await Promise.all(embedded.map(img=>img.complete?Promise.resolve():new Promise(r=>{img.onload=img.onerror=r})));
+  const css=`<style>
+    *{box-sizing:border-box}body{margin:0;background:#fff;color:#172033;font:24px/1.62 system-ui,-apple-system,'Segoe UI','Noto Sans Devanagari',sans-serif}
+    .sheet-head{border-bottom:6px solid #d97706;padding-bottom:20px;margin-bottom:28px}.brand{font-size:18px;letter-spacing:3px;color:#b45309;font-weight:800}.sheet-head h1{font-size:38px;line-height:1.2;margin:12px 0 0;color:#0f2a4a}
+    article h2,article h3,article h4{color:#0f2a4a;margin:26px 0 8px;line-height:1.3}article h2{font-size:31px}article h3{font-size:27px}article h4{font-size:25px}article p{margin:10px 0}article ul,article ol{margin:8px 0;padding-left:38px}article li{margin:4px 0}article code{background:#eef1f5;padding:2px 7px;border-radius:5px}article pre{background:#0b1220;color:#f4f7fb;padding:16px;border-radius:10px;white-space:pre-wrap}article table{border-collapse:collapse;width:100%;margin:16px 0;font-size:21px}article td,article th{border:1px solid #9aa4b2;padding:8px 12px;text-align:left;vertical-align:top}article th{background:#eef2f7}.answer-image{display:block;max-width:100%;height:auto;margin:18px auto}.sheet-foot{border-top:1px solid #cbd2dc;margin-top:34px;padding-top:12px;color:#667085;font-size:16px}
+  </style>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${sheet.scrollHeight}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">${css}${sheet.innerHTML}</div></foreignObject></svg>`;
+  const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
+  try{const img=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=()=>rej(new Error("Answer ko image mein convert nahi kar paya"));x.src=url});
+    const canvas=document.createElement("canvas"),scale=2;canvas.width=W*scale;canvas.height=sheet.scrollHeight*scale;canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);return canvas;
+  }finally{URL.revokeObjectURL(url);sheet.remove()}
+}
+function downloadBlob(blob,name){const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function dlPhoto(i){try{const c=await renderAnswerCanvas(curChat().messages[i]);c.toBlob(b=>downloadBlob(b,safeFileName(curChat().title)+".png"),"image/png")}catch(e){alert(e.message)}}
+function jpegBytes(dataUrl){const raw=atob(dataUrl.split(",")[1]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return bytes}
+function imagePdf(canvas){
+  const pageW=595,pageH=842,srcW=canvas.width,srcPageH=Math.max(1,Math.floor(srcW*pageH/pageW)),pages=[];
+  for(let y=0;y<canvas.height;y+=srcPageH){const h=Math.min(srcPageH,canvas.height-y),p=document.createElement("canvas");p.width=srcW;p.height=srcPageH;const x=p.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,p.width,p.height);x.drawImage(canvas,0,y,srcW,h,0,0,srcW,h);pages.push({w:srcW,h:srcPageH,jpeg:jpegBytes(p.toDataURL("image/jpeg",.92))})}
+  const chunks=[],offsets=[0];let pos=0;const add=s=>{const b=new TextEncoder().encode(s);chunks.push(b);pos+=b.length};const addBytes=b=>{chunks.push(b);pos+=b.length};
+  add("%PDF-1.4\n%\xFF\xFF\xFF\xFF\n");const pageIds=[],contentIds=[],imageIds=[];let id=3;pages.forEach(()=>{pageIds.push(id++);contentIds.push(id++);imageIds.push(id++)});const pagesId=1,fontsId=2;
+  const obj=(n,body)=>{offsets[n]=pos;add(`${n} 0 obj\n${body}\nendobj\n`)};
+  obj(pagesId,`<< /Type /Pages /Kids [${pageIds.map(n=>n+" 0 R").join(" ")}] /Count ${pages.length} >>`);obj(fontsId,`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+  pages.forEach((p,k)=>{const content=`q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im${k} Do\nQ\n`;obj(pageIds[k],`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im${k} ${imageIds[k]} 0 R >> >> /Contents ${contentIds[k]} 0 R >>`);obj(contentIds[k],`<< /Length ${content.length} >>\nstream\n${content}endstream`);offsets[imageIds[k]]=pos;add(`${imageIds[k]} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpeg.length} >>\nstream\n`);addBytes(p.jpeg);add("\nendstream\nendobj\n")});
+  const xref=pos;add(`xref\n0 ${id}\n0000000000 65535 f \n`);for(let n=1;n<id;n++)add(String(offsets[n]).padStart(10,"0")+" 00000 n \n");add(`trailer\n<< /Size ${id} /Root ${fontsId} 0 R >>\nstartxref\n${xref}\n%%EOF`);return new Blob(chunks,{type:"application/pdf"})
+}
+async function dlPdf(i){try{const c=await renderAnswerCanvas(curChat().messages[i]);downloadBlob(imagePdf(c),safeFileName(curChat().title)+".pdf")}catch(e){alert(e.message)}}
+
+/* ---------- voice ---------- */
+let rec=null;
+const LC={English:"en-IN",Hindi:"hi-IN",Hinglish:"hi-IN"};
+function toggleMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert("Is browser mein voice input support nahi hai. Chrome/Edge use karein.");return}
+  if(rec){rec.stop();return}
+  rec=new SR();rec.lang=LC[$("lang").value]||"en-IN";rec.interimResults=true;rec.continuous=false;
+  const base=input.value;$("mic").classList.add("on");
+  rec.onresult=e=>{input.value=(base+" "+[...e.results].map(r=>r[0].transcript).join("")).trim();input.dispatchEvent(new Event("input"))};
+  rec.onend=()=>{rec=null;$("mic").classList.remove("on")};
+  rec.onerror=()=>{};
+  rec.start();
+}
+function speak(i){
+  speechSynthesis.cancel();
+  const txt=curChat().messages[i].content.replace(/[#*`|_>-]/g," ");
+  const u=new SpeechSynthesisUtterance(txt.slice(0,3000));
+  u.lang=LC[$("lang").value]||"en-IN";speechSynthesis.speak(u);
+}
+
+/* ---------- Firebase (optional) ---------- */
+let db=null,fbAuth=null;
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function initFirebase(){
+  if(!window.FIREBASE_CONFIG)return;
+  try{
+    const v="10.12.2";
+    await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);
+    await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-auth-compat.js`);
+    await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`);
+    firebase.initializeApp(window.FIREBASE_CONFIG);
+    fbAuth=firebase.auth();db=firebase.firestore();
+    fbAuth.onAuthStateChanged(async u=>{
+      user=u;refreshUser();
+      if(u){closeAuth();
+        try{const s=await db.collection("users").doc(u.uid).get();
+          if(s.exists&&s.data().chats){const remote=JSON.parse(s.data().chats);const ids=new Set(chats.map(c=>c.id));remote.forEach(c=>{if(!ids.has(c.id))chats.push(c)});renderHist()}}catch(e){}
+      }
+    });
+  }catch(e){console.warn("Firebase load failed",e)}
+}
+let signupMode=false;
+function openAuth(){
+  if(user){fbAuth.signOut();try{sessionStorage.removeItem("civilguru_guest")}catch(e){}return}
+  $("side").classList.remove("open");authTab(false);$("auth").style.display="flex";
+}
+function closeAuth(){$("auth").style.display="none";$("aerr").textContent=""}
+function guest(){try{sessionStorage.setItem("civilguru_guest","1")}catch(e){}closeAuth()}
+function authTab(up){signupMode=up;$("auth").classList.toggle("signup",up);$("tabIn").classList.toggle("on",!up);$("tabUp").classList.toggle("on",up);$("authGo").textContent=tx(up?"signup":"login");$("aerr").textContent=""}
+function ready(){if(fbAuth)return true;$("aerr").textContent=window.FIREBASE_CONFIG?"Firebase load ho raha hai ya load nahi hua. Internet check karke dobara try karein.":"Login abhi chalu nahi hai (Firebase config baaki). Bina login ke jaari rakhein.";return false}
+const AUTH_ERR={"auth/invalid-credential":"Email ya password galat hai.","auth/email-already-in-use":"Is email se account pehle se hai. Login karein.","auth/weak-password":"Password kam se kam 6 akshar ka ho.","auth/invalid-email":"Email sahi nahi hai.","auth/missing-password":"Password daalein.","auth/unauthorized-domain":"Ye domain Firebase mein Authorized domains mein jodein.","auth/popup-closed-by-user":"Google window band ho gayi."};
+function authFail(e){$("aerr").textContent=AUTH_ERR[e.code]||e.message}
+async function submitAuth(){
+  if(!ready())return;
+  const email=$("em").value.trim(),p=$("pw").value,name=$("authName").value.trim();
+  try{
+    if(signupMode){const c=await fbAuth.createUserWithEmailAndPassword(email,p);if(name){await c.user.updateProfile({displayName:name});refreshUser()}}
+    else await fbAuth.signInWithEmailAndPassword(email,p);
+    $("pw").value="";closeAuth();
+  }catch(e){authFail(e)}
+}
+async function resetPw(){
+  if(!ready())return;
+  try{await fbAuth.sendPasswordResetEmail($("em").value.trim());$("aerr").textContent="Reset link email par bhej diya gaya (agar account hai)."}catch(e){authFail(e)}
+}
+async function googleAuth(){
+  if(!ready())return;
+  try{await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());closeAuth()}catch(e){authFail(e)}
+}
+
+$("lang").addEventListener("change",applyLang);applyLang();
+let isGuest=false;try{isGuest=!!sessionStorage.getItem("civilguru_guest")}catch(e){}
+if(!isGuest)$("auth").style.display="flex";
+initFirebase();
+</script>
+<script src="house.js"></script>
+</body>
+</html>
